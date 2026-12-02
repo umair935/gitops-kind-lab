@@ -1,0 +1,6 @@
+# Values used by the Argo CD Application in the lab.
+# Change the message here, push, and watch Argo CD roll it out.
+replicaCount: 2
+message: Hello from the dev environment, deployed by Argo CD
+ingress:
+  enabled: true

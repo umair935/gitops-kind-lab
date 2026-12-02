@@ -1,0 +1,10 @@
+{{ include "hello.fullname" . }} is deployed with {{ .Values.replicaCount }} replica(s).
+{{- if .Values.ingress.enabled }}
+
+Open http://{{ .Values.ingress.host }}/ (resolves to 127.0.0.1 on any machine).
+{{- else }}
+
+Try it:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "hello.fullname" . }} 8080:{{ .Values.service.port }}
+  curl localhost:8080/
+{{- end }}

@@ -1,0 +1,48 @@
+replicaCount: 2
+
+image:
+  repository: gitops-kind-lab/hello
+  # Defaults to the chart's appVersion
+  tag: ""
+  # The lab loads the image into kind instead of pulling it from a registry
+  pullPolicy: IfNotPresent
+
+message: Hello from Kubernetes
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+  className: nginx
+  host: hello.localtest.me
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 32Mi
+  limits:
+    memory: 96Mi
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]

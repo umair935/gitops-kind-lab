@@ -1,0 +1,9 @@
+apiVersion: v2
+name: hello
+description: Demo web service for the GitOps kind lab
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+maintainers:
+  - name: Umair Aslam
+    url: https://github.com/umair935
