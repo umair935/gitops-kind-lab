@@ -4,6 +4,7 @@ import os
 import signal
 import socket
 import sys
+import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -50,10 +51,17 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     port = int(os.environ.get("PORT", "8080"))
     server = ThreadingHTTPServer(("0.0.0.0", port), Handler)
-    # Kubernetes sends SIGTERM on rollout; finish in-flight requests and exit
-    signal.signal(signal.SIGTERM, lambda *_: (server.shutdown(), sys.exit(0)))
+
+    # Kubernetes sends SIGTERM on rollout. shutdown() waits for serve_forever()
+    # to return, so it must run on another thread or it would block forever.
+    def stop(*_):
+        threading.Thread(target=server.shutdown, daemon=True).start()
+
+    signal.signal(signal.SIGTERM, stop)
     print(json.dumps({"event": "start", "port": port, "version": VERSION}), flush=True)
     server.serve_forever()
+    server.server_close()
+    print(json.dumps({"event": "stopped"}), flush=True)
 
 
 if __name__ == "__main__":

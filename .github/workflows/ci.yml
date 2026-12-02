@@ -54,6 +54,7 @@ jobs:
         run: |
           kubectl create namespace argocd
           kubectl -n argocd apply --server-side -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/crds/application-crd.yaml
+          kubectl wait --for condition=established crd/applications.argoproj.io --timeout=60s
           kubectl apply --dry-run=server -f argocd/application.yaml
       - name: Debug on failure
         if: failure()
