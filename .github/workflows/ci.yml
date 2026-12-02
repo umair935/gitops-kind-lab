@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: App unit tests
+        run: cd app && python3 -m unittest -v
+      - name: Helm lint
+        run: |
+          helm lint charts/hello
+          helm lint charts/hello -f charts/hello/values-dev.yaml
+      - name: Validate rendered manifests against Kubernetes schemas
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar xz
+          for values in values.yaml values-dev.yaml; do
+            helm template hello charts/hello -f charts/hello/$values --set autoscaling.enabled=true \
+              | ./kubeconform -strict -summary -kubernetes-version 1.31.0
+          done
+      - name: Shell scripts
+        run: shellcheck scripts/*.sh
+
+  kind:
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: gitops-lab
+          config: kind/cluster.yaml
+      - name: Build and load the image
+        run: |
+          docker build -t gitops-kind-lab/hello:0.1.0 app
+          kind load docker-image gitops-kind-lab/hello:0.1.0 --name gitops-lab
+      - name: Install the chart
+        run: helm install hello charts/hello --namespace hello --create-namespace --wait --timeout 3m
+      - name: helm test
+        run: helm test hello --namespace hello --logs
+      - name: Upgrade with a new message and test again
+        run: |
+          helm upgrade hello charts/hello --namespace hello --set message="Updated by CI" --wait --timeout 3m
+          kubectl -n hello rollout status deployment/hello
+          helm test hello --namespace hello --logs
+      - name: Argo CD manifest is valid
+        run: |
+          kubectl create namespace argocd
+          kubectl -n argocd apply --server-side -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/crds/application-crd.yaml
+          kubectl apply --dry-run=server -f argocd/application.yaml
+      - name: Debug on failure
+        if: failure()
+        run: |
+          kubectl get all -A
+          kubectl -n hello describe pods
