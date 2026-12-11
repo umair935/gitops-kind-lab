@@ -8,6 +8,15 @@ A Kubernetes and GitOps lab that runs on a laptop. One script creates a three-no
 ![Argo CD](https://img.shields.io/badge/Argo%20CD-EF7B4D?style=flat&logo=argo&logoColor=white)
 ![kind](https://img.shields.io/badge/kind-local%20cluster-326CE5?style=flat)
 
+<p align="center"><img src="docs/images/poster.jpg" alt="gitops-kind-lab overview" width="460"></p>
+
+## Screenshots
+
+<p>
+  <img src="docs/images/01-git-is-the-source-of-truth.jpg" alt="Git is the source of truth" width="49%">
+  <img src="docs/images/02-production-habits-in-a-local-lab.jpg" alt="Production habits in a local lab" width="49%">
+</p>
+
 ## What is in the lab
 
 ```
